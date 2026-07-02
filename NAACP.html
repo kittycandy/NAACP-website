@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAACP History Explorer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #C0392B;
+    --red2:   #96281B;
+    --gold:   #D4A017;
+    --ink:    #1A1A1A;
+    --paper:  #F9F6F1;
+    --muted:  #6B6156;
+    --line:   #DDD5C8;
+  }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--red);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.75);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav button:hover { color: #fff; }
+  nav button.active { color: #fff; border-bottom-color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    background: var(--red);
+    color: #fff;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+  }
+  #hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  #hero p {
+    margin-top: 0.75rem;
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.8);
+    position: relative;
+  }
+  .gold-bar {
+    width: 60px; height: 4px;
+    background: var(--gold);
+    margin: 1.25rem auto 0;
+    position: relative;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+  .section.active { display: block; }
+
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--red);
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .section p { line-height: 1.75; margin-bottom: 1rem; color: #333; }
+
+  /* ── FOUNDING ── */
+  .founder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .founder-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+    padding: 1rem 1.1rem;
+    border-radius: 2px;
+  }
+  .founder-card strong { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+  .founder-card span { font-size: 0.88rem; color: var(--muted); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 2.5rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.55rem; top: 0; bottom: 0;
+    width: 2px; background: var(--line);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 1.4rem;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 0.35rem;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--red);
+  }
+  .tl-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.15rem;
+  }
+  .tl-text { font-size: 0.95rem; line-height: 1.6; color: #333; }
+
+  /* ── FIGURES ── */
+  .figure-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .figure-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--ink);
+    margin-bottom: 0.2rem;
+  }
+  .figure-role {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+  }
+  .figure-card p { font-size: 0.95rem; line-height: 1.7; color: #444; margin: 0; }
+
+  /* ── CASES ── */
+  .case-card {
+    border-bottom: 1px solid var(--line);
+    padding: 1.1rem 0;
+  }
+  .case-card:last-child { border-bottom: none; }
+  .case-name {
+    font-weight: 700;
+    color: var(--red2);
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+  }
+  .case-outcome { font-size: 0.93rem; line-height: 1.65; color: #444; }
+
+  /* ── MODERN ── */
+  .focus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .focus-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+    padding: 1.1rem;
+    border-radius: 2px;
+  }
+  .focus-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .focus-card p { font-size: 0.88rem; line-height: 1.6; color: #555; margin: 0; }
+
+  /* ── QUIZ ── */
+  #quiz-container { max-width: 640px; }
+  .quiz-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+  }
+  .quiz-counter {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.2rem; }
+  .opt-btn {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--red); background: #fdf5f5; }
+  .opt-btn.correct { background: #eafaf1; border-color: #27ae60; color: #1a6b3c; font-weight: 600; }
+  .opt-btn.wrong   { background: #fdf0ef; border-color: var(--red); color: var(--red2); }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback {
+    padding: 0.9rem 1rem;
+    border-radius: 4px;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #eafaf1; color: #1a6b3c; border-left: 4px solid #27ae60; }
+  .feedback.wrong   { background: #fdf0ef; color: var(--red2); border-left: 4px solid var(--red); }
+
+  .next-btn, .restart-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.75rem 1.75rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .next-btn:hover, .restart-btn:hover { background: var(--red2); }
+
+  .score-box {
+    text-align: center;
+    padding: 3rem 1rem;
+    display: none;
+  }
+  .score-box.show { display: block; }
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--red);
+  }
+  .score-label { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .score-msg { font-size: 1.05rem; margin-bottom: 2rem; line-height: 1.6; }
+
+  /* progress bar */
+  .progress-bar-wrap { background: var(--line); border-radius: 99px; height: 5px; margin-bottom: 1.5rem; }
+  .progress-bar-fill { background: var(--red); height: 5px; border-radius: 99px; transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<div id="hero">
+  <h1>NAACP History Explorer</h1>
+  <p>Explore the history of America's oldest civil-rights organization</p>
+  <div class="gold-bar"></div>
+</div>
+
+<nav id="main-nav">
+  <button class="active" onclick="showSection('founding', this)">Founding</button>
+  <button onclick="showSection('timeline', this)">Timeline</button>
+  <button onclick="showSection('figures', this)">Key Figures</button>
+  <button onclick="showSection('cases', this)">Legal Cases</button>
+  <button onclick="showSection('modern', this)">Today</button>
+  <button onclick="showSection('quiz', this)">Quiz</button>
+</nav>
+
+<!-- FOUNDING -->
+<div id="founding" class="section active">
+  <h2>Founding of the NAACP</h2>
+  <p>The National Association for the Advancement of Colored People was founded on <strong>February 12, 1909</strong> — the centennial of Abraham Lincoln's birth — in New York City.</p>
+  <p>The founding was a direct response to the horrific <strong>1908 Springfield, Illinois race riot</strong>, in which white mobs terrorized the Black community near Lincoln's own hometown. Journalist Ida B. Wells, along with Oswald Garrison Villard, Mary White Ovington, and W.E.B. Du Bois, signed a call for a national conference on civil rights.</p>
+  <p>The NAACP's stated mission: <em>"to ensure the political, educational, social, and economic equality of rights of all persons and to eliminate race-based discrimination."</em></p>
+  <h3 style="margin:1.5rem 0 0.75rem;font-family:'Playfair Display',serif;font-size:1.1rem;">Key Founders</h3>
+  <div class="founder-grid">
+    <div class="founder-card"><strong>W.E.B. Du Bois</strong><span>Scholar, editor, co-founder</span></div>
+    <div class="founder-card"><strong>Ida B. Wells</strong><span>Journalist & anti-lynching crusader</span></div>
+    <div class="founder-card"><strong>Mary Church Terrell</strong><span>Educator and suffragist</span></div>
+    <div class="founder-card"><strong>Moorfield Storey</strong><span>First NAACP president</span></div>
+    <div class="founder-card"><strong>Mary White Ovington</strong><span>Socialist & civil-rights activist</span></div>
+    <div class="founder-card"><strong>Oswald Garrison Villard</strong><span>Journalist & co-organizer</span></div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div id="timeline" class="section">
+  <h2>Historical Timeline</h2>
+  <div class="timeline" id="tl"></div>
+</div>
+
+<!-- KEY FIGURES -->
+<div id="figures" class="section">
+  <h2>Key Figures</h2>
+  <div id="figures-list"></div>
+</div>
+
+<!-- LEGAL CASES -->
+<div id="cases" class="section">
+  <h2>Landmark Legal Cases</h2>
+  <p style="margin-bottom:1.5rem;">The NAACP's Legal Defense Fund used the courts as a primary weapon against segregation and discrimination.</p>
+  <div id="cases-list"></div>
+</div>
+
+<!-- MODERN -->
+<div id="modern" class="section">
+  <h2>The NAACP Today</h2>
+  <p>With over <strong>2,200 units</strong> across the United States, the NAACP remains the nation's oldest and largest civil-rights organization. Headquarters are in <strong>Baltimore, Maryland</strong>.</p>
+  <h3 style="margin:1.5rem 0 0.75rem;font-family:'Playfair Display',serif;font-size:1.1rem;">Current Focus Areas</h3>
+  <div class="focus-grid">
+    <div class="focus-card"><h4>Criminal Justice Reform</h4><p>Advocating for police accountability, sentencing reform, and ending mass incarceration.</p></div>
+    <div class="focus-card"><h4>Voting Rights</h4><p>Fighting voter suppression laws through litigation and mobilization.</p></div>
+    <div class="focus-card"><h4>Education Equity</h4><p>Challenging school funding disparities, book bans, and school-to-prison pipelines.</p></div>
+    <div class="focus-card"><h4>Economic Justice</h4><p>Addressing the racial wealth gap, redlining's lasting effects, and workplace discrimination.</p></div>
+    <div class="focus-card"><h4>Environmental Justice</h4><p>Fighting polluted "sacrifice zones" that disproportionately affect communities of color.</p></div>
+    <div class="focus-card"><h4>Health Equity</h4><p>Working to close racial disparities in health outcomes exposed by COVID-19.</p></div>
+  </div>
+  <h3 style="margin:1.5rem 0 0.75rem;font-family:'Playfair Display',serif;font-size:1.1rem;">Recent Milestones</h3>
+  <p>In <strong>2020</strong>, the NAACP filed a lawsuit over George Floyd's murder and launched major voter-registration campaigns. In <strong>2023</strong>, the NAACP issued a Florida travel advisory, warning the state was hostile toward African Americans. In <strong>2024</strong>, litigation against restrictive voting laws continued across multiple states.</p>
+  <p style="margin-top:1rem;">Website: <a href="https://naacp.org" target="_blank" style="color:var(--red);font-weight:600;">naacp.org</a></p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <h2>Test Your Knowledge</h2>
+  <div id="quiz-container">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div id="quiz-active">
+      <div class="quiz-counter" id="q-counter"></div>
+      <div class="quiz-q" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback" id="q-feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+    <div class="score-box" id="score-box">
+      <div class="score-number" id="score-num"></div>
+      <div class="score-label">out of 6 questions</div>
+      <div class="score-msg" id="score-msg"></div>
+      <button class="restart-btn" onclick="restartQuiz()">Take the Quiz Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIMELINE_DATA = [
+  ["1909","NAACP founded in New York City on February 12."],
+  ["1910","W.E.B. Du Bois launches The Crisis magazine, the NAACP's flagship publication."],
+  ["1915","NAACP leads boycott against the racist film Birth of a Nation."],
+  ["1917","Silent protest parade of 10,000 marches down 5th Avenue against lynching."],
+  ["1919","NAACP publishes Thirty Years of Lynching in the United States, shocking the nation."],
+  ["1920","James Weldon Johnson becomes first Black executive secretary."],
+  ["1930","NAACP successfully blocks confirmation of Judge John Parker to the Supreme Court."],
+  ["1939","Marian Anderson sings at Lincoln Memorial after the DAR bars her from Constitution Hall."],
+  ["1944","Smith v. Allwright — Supreme Court strikes down white-only Democratic primaries."],
+  ["1950","Thurgood Marshall argues Sweatt v. Painter, desegregating the Texas law school."],
+  ["1954","Brown v. Board of Education: Supreme Court unanimously bans school segregation."],
+  ["1955","Rosa Parks, an NAACP member, refuses to give up her bus seat; Montgomery Bus Boycott begins."],
+  ["1957","NAACP supports Little Rock Nine integrating Central High School in Arkansas."],
+  ["1963","Medgar Evers, NAACP field secretary in Mississippi, is assassinated in his driveway."],
+  ["1964","Civil Rights Act passes — decades of NAACP lobbying bear fruit."],
+  ["1965","Voting Rights Act signed; NAACP was central to its passage."],
+  ["1967","Thurgood Marshall becomes first Black Supreme Court Justice."],
+  ["2012","NAACP endorses same-sex marriage — a landmark policy shift."],
+  ["2020","NAACP files lawsuit on behalf of George Floyd's family and leads voting-rights drives."],
+  ["2023","NAACP issues historic travel advisory for Florida over civil-rights rollbacks."],
+];
+
+const FIGURES_DATA = [
+  { name:"W.E.B. Du Bois (1868–1963)", role:"Co-founder & Editor of The Crisis", bio:"Du Bois was a Harvard-trained sociologist, historian, and civil-rights activist. As editor of The Crisis from 1910 to 1934, he turned it into the most influential Black publication in America, reaching 100,000 subscribers. His book The Souls of Black Folk (1903) remains a landmark of American literature. He challenged Booker T. Washington's accommodationist philosophy, arguing Black Americans must demand full political and social equality immediately." },
+  { name:"Thurgood Marshall (1908–1993)", role:"NAACP Chief Counsel → First Black Supreme Court Justice", bio:"Marshall directed the NAACP Legal Defense Fund's strategy of using the courts to dismantle segregation. He argued 32 cases before the Supreme Court and won 29 of them. His greatest victory was Brown v. Board of Education (1954). President Lyndon B. Johnson appointed him to the Supreme Court in 1967, where he served until 1991 as a fierce defender of individual rights." },
+  { name:"Ida B. Wells (1862–1931)", role:"Co-founder & Anti-Lynching Crusader", bio:"Born into slavery in Mississippi, Wells became one of the most fearless journalists of her era. Her 1895 report The Red Record documented lynchings across the South. She co-founded the NAACP after her investigative work made her a target of violent threats. Wells also helped found the Alpha Suffrage Club to register Black women voters." },
+  { name:"Medgar Evers (1925–1963)", role:"NAACP Field Secretary, Mississippi", bio:"A World War II veteran, Evers became the NAACP's first field secretary in Mississippi in 1954, organizing voter registration drives and investigating racial violence in one of the most dangerous states for civil-rights workers. He was assassinated in his driveway on June 12, 1963 — hours after President Kennedy's civil-rights address. His killer was not convicted until 1994, after two mistrials." },
+  { name:"Rosa Parks (1913–2005)", role:"NAACP Secretary & Civil-Rights Icon", bio:"Parks served as secretary of the Montgomery, Alabama NAACP chapter before her December 1, 1955 arrest for refusing to give up her bus seat. Far from a spontaneous act, Parks was a trained activist who had attended the Highlander Folk School. Her arrest sparked the 381-day Montgomery Bus Boycott, propelling Dr. Martin Luther King Jr. to national prominence." },
+];
+
+const CASES_DATA = [
+  { case:"Guinn v. United States (1915)", outcome:"Supreme Court strikes down grandfather clauses used to disenfranchise Black voters." },
+  { case:"Moore v. Dempsey (1923)", outcome:"Court overturns convictions of Black men from the Elaine, Arkansas massacre, establishing federal review of state criminal proceedings." },
+  { case:"Smith v. Allwright (1944)", outcome:"Court rules white-only Democratic primaries unconstitutional, opening Southern primaries to Black voters." },
+  { case:"Shelley v. Kraemer (1948)", outcome:"Court rules racially restrictive housing covenants are unenforceable by courts." },
+  { case:"Sweatt v. Painter (1950)", outcome:"Court orders University of Texas Law School to admit a Black applicant, signaling the end of 'separate but equal' in higher education." },
+  { case:"Brown v. Board of Education (1954)", outcome:"Court unanimously rules racial segregation in public schools unconstitutional. Overturns Plessy v. Ferguson (1896). Greatest NAACP legal victory." },
+  { case:"Heart of Atlanta Motel v. United States (1964)", outcome:"Court upholds the Civil Rights Act of 1964, banning racial discrimination in public accommodations." },
+];
+
+const QUIZ_DATA = [
+  { q:"In what year was the NAACP founded?", options:["1865","1890","1909","1920"], answer:2, explanation:"The NAACP was founded on February 12, 1909 — the centennial of Lincoln's birth." },
+  { q:"Which Supreme Court case, argued by Thurgood Marshall, desegregated public schools?", options:["Plessy v. Ferguson","Brown v. Board of Education","Marbury v. Madison","Roe v. Wade"], answer:1, explanation:"Brown v. Board of Education (1954) unanimously struck down school segregation." },
+  { q:"What NAACP publication did W.E.B. Du Bois edit starting in 1910?", options:["The Defender","Freedom's Journal","The Crisis","The Liberator"], answer:2, explanation:"The Crisis became the most widely read Black publication in America." },
+  { q:"Who was the NAACP field secretary in Mississippi who was assassinated in 1963?", options:["John Lewis","Fred Hampton","Medgar Evers","Bayard Rustin"], answer:2, explanation:"Medgar Evers was shot in his driveway on June 12, 1963." },
+  { q:"Rosa Parks was serving in what role with the NAACP when she was arrested in 1955?", options:["President","Secretary","Treasurer","Legal counsel"], answer:1, explanation:"Parks was secretary of the Montgomery, Alabama NAACP chapter." },
+  { q:"In what city is NAACP headquarters located today?", options:["New York City","Washington D.C.","Atlanta","Baltimore"], answer:3, explanation:"NAACP headquarters is in Baltimore, Maryland." },
+];
+
+// Build timeline
+const tlEl = document.getElementById('tl');
+TIMELINE_DATA.forEach(([year, text]) => {
+  tlEl.innerHTML += `<div class="tl-item"><div class="tl-year">${year}</div><div class="tl-text">${text}</div></div>`;
+});
+
+// Build figures
+const figEl = document.getElementById('figures-list');
+FIGURES_DATA.forEach(f => {
+  figEl.innerHTML += `<div class="figure-card"><h3>${f.name}</h3><div class="figure-role">${f.role}</div><p>${f.bio}</p></div>`;
+});
+
+// Build cases
+const casesEl = document.getElementById('cases-list');
+CASES_DATA.forEach(c => {
+  casesEl.innerHTML += `<div class="case-card"><div class="case-name">${c.case}</div><div class="case-outcome">${c.outcome}</div></div>`;
+});
+
+// Navigation
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'quiz') initQuiz();
+}
+
+// Quiz
+let qIndex = 0, score = 0, answered = false;
+
+function initQuiz() {
+  qIndex = 0; score = 0;
+  document.getElementById('quiz-active').style.display = 'block';
+  document.getElementById('score-box').classList.remove('show');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUIZ_DATA[qIndex];
+  document.getElementById('q-counter').textContent = `Question ${qIndex + 1} of ${QUIZ_DATA.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-fill').style.width = `${(qIndex / QUIZ_DATA.length) * 100}%`;
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback'; fb.textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function selectAnswer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const q = QUIZ_DATA[qIndex];
+  const fb = document.getElementById('q-feedback');
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  if (i === q.answer) {
+    btn.classList.add('correct');
+    fb.textContent = '✓ Correct! ' + q.explanation;
+    fb.className = 'feedback correct show';
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn')[q.answer].classList.add('correct');
+    fb.textContent = '✗ Not quite. ' + q.explanation;
+    fb.className = 'feedback wrong show';
+  }
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex < QUIZ_DATA.length) {
+    renderQuestion();
+  } else {
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('quiz-active').style.display = 'none';
+    const pct = Math.round(score / QUIZ_DATA.length * 100);
+    document.getElementById('score-num').textContent = `${score}/${QUIZ_DATA.length}`;
+    const msgs = ['Keep exploring — there\'s rich history here. Try again!', 'Good effort! Review a few sections and try again.', 'Great work! You know your NAACP history.', 'Outstanding — a perfect score!'];
+    document.getElementById('score-msg').textContent = pct === 100 ? msgs[3] : pct >= 70 ? msgs[2] : pct >= 50 ? msgs[1] : msgs[0];
+    document.getElementById('score-box').classList.add('show');
+  }
+}
+
+function restartQuiz() { initQuiz(); }
+</script>
+</body>
+</html>
